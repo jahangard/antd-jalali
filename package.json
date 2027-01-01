@@ -1,72 +1,93 @@
 {
-  "name": "antd-jalali",
-  "version": "2.0.1",
-  "description": "A wrapper for ant-design datepicker and calendar to support Jalali calendar type with dayjs.",
+  "name": "@jahangard/antd-jalali",
+  "version": "3.0.0",
+  "type": "module",
+  "description": "Jalali (Persian/Shamsi) DatePicker, RangePicker, TimePicker and Calendar for Ant Design 6",
   "keywords": [
-    "ant",
-    "ant5",
+    "antd",
+    "ant-design",
+    "antd6",
     "datepicker",
     "calendar",
     "jalali",
     "persian",
     "shamsi",
-    "dayjs",
-    "khorshidi"
+    "dayjs"
   ],
-  "author": "SaeedRahimi",
-  "homepage": "https://saeedrahimi.github.io/antd-jalali",
+  "author": "Saeed Rahimi",
+  "homepage": "https://github.com/jahangard/antd-jalali#readme",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/saeedrahimi/antd-jalali"
+    "url": "git+https://github.com/jahangard/antd-jalali.git"
   },
-  "main": "lib/cjs/index.cjs.js",
-  "module": "lib/esm/index.js",
-  "types": "lib/types/index.d.ts",
+  "main": "./lib/index.cjs",
+  "module": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./lib/index.d.cts",
+        "default": "./lib/index.cjs"
+      },
+      "import": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      },
+      "require": {
+        "types": "./lib/index.d.cts",
+        "default": "./lib/index.cjs"
+      }
+    }
+  },
   "files": [
     "lib",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
-    "dev": "vite -d",
-    "build": "tsc -b && vite build",
-    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview",
-    "ts-declaration": " tsc -p ./tsconfig.lib.json --emitDeclarationOnly --outDir lib/types",
-    "build:lib": "rimraf lib && node ./esbuild.js && npm run ts-declaration"
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "build:lib": "rimraf lib && tsup",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build:lib"
   },
   "dependencies": {
-    "dayjs": "^1.11.10",
-    "jalaliday": "^2.3.0",
-    "rc-picker": "^4.6.6"
+    "@rc-component/picker": "~1.17.0",
+    "jalaali-js": "^1.2.8",
+    "jalaliday": "^3.1.1"
   },
   "peerDependencies": {
-    "antd": "^5.18.3",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "antd": "^6.0.0",
+    "dayjs": "^1.11.13",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
-    "@typescript-eslint/eslint-plugin": "^7.13.1",
-    "@typescript-eslint/parser": "^7.13.1",
-    "@vitejs/plugin-react": "^4.3.1",
-    "eslint": "^8.57.0",
-    "eslint-plugin-react-hooks": "^4.6.2",
-    "eslint-plugin-react-refresh": "^0.4.7",
-    "typescript": "^5.2.2",
-    "vite": "^5.3.1"
+    "@testing-library/react": "^16.3.3",
+    "@types/jalaali-js": "^1.2.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "antd": "^6.7.5",
+    "dayjs": "^1.11.23",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rimraf": "^6.1.7",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "contributors": [
+    {
+      "name": "Mehdi Jahangard",
+      "url": "https://github.com/jahangard"
+    }
+  ],
+  "bugs": {
+    "url": "https://github.com/jahangard/antd-jalali/issues"
   }
 }

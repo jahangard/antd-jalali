@@ -1,102 +1,116 @@
-[![npm (scoped with tag)](https://img.shields.io/npm/v/antd-jalali/latest.svg?style=flat-square)](https://npmjs.com/package/antd-jalali)
-[![npm](https://img.shields.io/npm/dt/antd-jalali.svg?style=flat-square)](https://npmjs.com/package/antd-jalali)
+# antd-jalali
 
-# Ant-Design Jalali DatePicker
+Jalali (Persian / Shamsi) `DatePicker`, `RangePicker`, `TimePicker` and `Calendar` for **Ant Design 6**.
 
-A wrapper for ant-design date picker and calendar to support Jalali calendar type with [Day.js](https://github.com/iamkun/dayjs) and [jalaliday](https://github.com/alibaba-aero/jalaliday)
+## Install
 
-## Demo
+This is an independently maintained fork of [saeedrahimi/antd-jalali](https://github.com/saeedrahimi/antd-jalali), based on v2.0.1 and updated to Ant Design 6 by **[Mehdi Jahangard](https://github.com/jahangard)**.
 
-[https://saeedrahimi.github.io/antd-jalali/](https://saeedrahimi.github.io/antd-jalali/)
+Version 3.0.0 is distributed as source on GitHub. To build the package locally:
 
-## Top Features
-
-- Support Ant Design Version 4 and 5
-- Support React 16/17/18
-- Fix All RTL Issues
-
-## Installation
-
-### Ant version 5.x.x
-
-```
-npm i antd-jalali@v2.x.x
+```bash
+git clone https://github.com/jahangard/antd-jalali.git
+cd antd-jalali
+npm ci
+npm run build:lib
+npm pack
 ```
 
-### Ant version 4.x.x
+In your application, install the resulting tarball (adjust the path):
 
+```bash
+npm install /path/to/jahangard-antd-jalali-3.0.0.tgz antd dayjs
 ```
-npm i antd-jalali@v1.4.x
-```
 
-## Usage
+| antd | compatible release |
+| ---- | ----------- |
+| 6.x  | This fork (3.x) |
+| 5.x  | Upstream 2.x |
+| 4.x  | Upstream 1.4.x |
 
-```ts
-import React from "react";
-import ReactDOM from "react-dom";
-import { DatePicker, ConfigProvider } from "antd";
-import { DatePicker as DatePickerJalali, Calendar, JalaliLocaleListener } from "antd-jalali";
-import fa_IR from "antd/lib/locale/fa_IR";
-import en_US from "antd/lib/locale/en_US";
-import "antd/dist/antd.css";
-import "./index.css";
+## Quick start
 
-ReactDOM.render(
-  <div className="App">
-    Gregorian: <DatePicker />
-    <br />
-    <br />
-    <ConfigProvider locale={fa_IR} direction="rtl">
-      <JalaliLocaleListener />
-      Jalali: <DatePickerJalali />
-      Jalali RangePicker: <DatePickerJalali.RangePicker />
-      <br />
-      <br />
-      <Calendar />
-    </ConfigProvider>
-  </div>,
-  document.getElementById("root")
+```tsx
+import { JalaliProvider, DatePicker, RangePicker, TimePicker, Calendar, jalaliPresets } from "@jahangard/antd-jalali";
+
+export default () => (
+  <JalaliProvider>
+    <DatePicker onChange={(date) => console.log(date?.format("YYYY/MM/DD"), date?.toISOString())} />
+    <RangePicker presets={jalaliPresets()} />
+    <TimePicker />
+    <TimePicker.RangePicker />
+    <Calendar />
+  </JalaliProvider>
 );
 ```
 
-### How to set value
+`JalaliProvider` is antd's `ConfigProvider` with the Persian locale and RTL; it accepts all the same props
+(`theme`, `direction`, …). It is optional. With your own `ConfigProvider`, pass `locale={jalaliLocale}`.
+Without a Persian locale the calendar is still Jalali, with Latin month names.
 
-You should pass dayjs object with [jalali calendar](https://github.com/alibaba-aero/jalaliday)
+No global setup is needed, and antd's own Gregorian `DatePicker` is not affected.
 
-```jsx
-import dayjs from 'dayjs'
-import { DatePicker as DatePickerJalali, Calendar as CalendarJalali, useJalaliLocaleListener } from "antd-jalali";
+## Values
 
-// You should call this hook in child component of <ConfigProvider>
-// You can also use component helper for this hook <JalaliLocaleListener>
-useJalaliLocaleListener();
+Values are ordinary Day.js objects. `format()` prints Jalali; `valueOf()`, `toISOString()` and `toDate()`
+are the usual instant, so send those to your server.
 
-// If you want to all new instanses of dayjs use jalali calendar (no matter what is the locale),
-// you can set default calendar for dayjs and remove useJalaliLocaleListener hook.
-dayjs.calendar('jalali');
+```ts
+import { toJalali, formatJalali, parseJalali } from "@jahangard/antd-jalali";
 
-const date = dayjs("1403-01-01", {jalali:true});
-
-<DatePickerJalali defaultValue={date}/>
-<CalendarJalali  value={date}/>
+<DatePicker defaultValue={toJalali("2026-03-21")} />;  // shows 1405/01/01
+formatJalali(new Date(), "dddd D MMMM YYYY");          // "جمعه 11 دی 1405"
+parseJalali("۱۴۰۵/۱/۵")?.toISOString();                // null if not a real date
+value.calendar("gregory").format("YYYY-MM-DD");        // Gregorian string
 ```
 
-also you can create a jalali date without changing default calendar
+For date arithmetic on a picked value, switch to Gregorian first (`value.calendar("gregory")`).
+Jalali month and year arithmetic in `jalaliday` has known edge-case errors.
 
-```js
-const date = dayjs();
-const jalaliDate = date.calendar("jalali");
+## Also included
+
+- `jalaliPresets(locale?, now?)`: today, yesterday, this week, last 7 / 30 days, this and last month, quarter, year.
+- Typing accepts Persian or Arabic digits, `1405/1/5`, and `/ - .` as separators.
+- `toPersianDigits`, `toEnglishDigits`, `jalaliLocale`, `generateJalaliConfig` (to build your own picker).
+- Weeks start on Saturday; week 1 contains 1 Farvardin.
+
+Persian digits in the calendar itself come from your font (for example a `FaNum` build of Vazirmatn).
+
+## Migrating from 2.x
+
+- `import { DatePicker, Calendar, TimePicker } from "@jahangard/antd-jalali"` uses the new scoped package name.
+- Remove `<JalaliLocaleListener />` and `dayjs.calendar("jalali")`. The listener still exists, but is deprecated.
+- The default Persian display format with `jalaliLocale` is `YYYY/MM/DD`.
+- `dayjs` is now a peer dependency. `jalaliday` is upgraded to 3.x (`jalaliday/dayjs`).
+
+## Notes
+
+- CommonJS use (SSR, Jest) needs Node 20.19+ or 22.12+, because `jalaliday` 3 is ESM only.
+- `value.format()` on a picked value does not preserve a custom zone set with the Day.js `timezone` plugin.
+
+## Development
+
+```bash
+npm run dev        # demo
+npm test
+npm run build:lib
 ```
 
-You can read more information about daysjs jalali on [jalaliday repo](https://github.com/alibaba-aero/jalaliday).
+## Credits and contributors
 
-## Contributors
+- **Saeed Rahimi** — original author of antd-jalali.
+- **Mehdi Jahangard** — Ant Design 6 compatibility, fixes, and maintainer of this fork.
 
-<a href="https://github.com/saeedrahimi">
-<img src="https://github.com/saeedrahimi.png" width="60px;"/></a>
-<a href="https://github.com/masoudit">
-<img src="https://github.com/masoudit.png" width="60px;"/></a>
-<a href="https://github.com/hamidrezaghanbari">
-<img src="https://github.com/hamidrezaghanbari.png" width="60px;"/></a>
-<a href="https://github.com/mohas">
-<img src="https://github.com/mohas.png" width="60px;"/></a>
+<a href="https://github.com/jahangard"><img src="https://github.com/jahangard.png" width="60" alt="Mehdi Jahangard"/></a>
+
+Original project contributors:
+
+
+<a href="https://github.com/saeedrahimi"><img src="https://github.com/saeedrahimi.png" width="60" alt="saeedrahimi"/></a>
+<a href="https://github.com/masoudit"><img src="https://github.com/masoudit.png" width="60" alt="masoudit"/></a>
+<a href="https://github.com/hamidrezaghanbari"><img src="https://github.com/hamidrezaghanbari.png" width="60" alt="hamidrezaghanbari"/></a>
+<a href="https://github.com/mohas"><img src="https://github.com/mohas.png" width="60" alt="mohas"/></a>
+
+## License
+
+[MIT](LICENSE). Original authorship and contributor credit are retained.

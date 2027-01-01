@@ -1,70 +1,42 @@
 import React from "react";
-import { DatePicker, Space, Radio, ConfigProvider, Row, Col } from "antd";
-import type { DirectionType } from "antd/lib/config-provider";
-import fa_IR from "antd/lib/locale/fa_IR";
-import en_US from "antd/lib/locale/en_US";
-import { DatePicker as DatePickerJalali, Calendar, JalaliLocaleListener } from "./index.ts";
-import "./index.css";
-import { RadioChangeEvent } from "antd/lib";
+import { Card, ConfigProvider, Flex, Form, Segmented, Typography } from "antd";
+import en_US from "antd/locale/en_US";
+import {
+  Calendar, DatePicker, JalaliProvider, RangePicker, TimePicker, jalaliLocale, jalaliPresets, toJalali,
+} from "./index";
 
 const App = () => {
-  const [direction, setDirection] = React.useState<DirectionType>("rtl");
-  const [locale, setLocale] = React.useState(fa_IR);
-
-  const changeDirection = (e: RadioChangeEvent) => {
-    const directionValue = e.target.value;
-    setDirection(directionValue);
-  };
-  const changeLocale = (e: RadioChangeEvent) => {
-    const localeValue = e.target.value;
-    setLocale(localeValue);
-  };
+  const [lang, setLang] = React.useState<"fa" | "en">("fa");
+  const [value, setValue] = React.useState(() => toJalali());
+  const fa = lang === "fa";
 
   return (
-    <>
-      <Row justify="center">
-        <Col span={18}>
-          <Space direction="vertical" size={12}>
-            <h2> Ant-Design Jalali Date picker </h2>
-
-            <Space direction="horizontal" size={12}>
-              <div style={{ marginBottom: 16 }}>
-                <span style={{ marginRight: 16 }}>Change direction of components: </span>
-                <Radio.Group defaultValue={direction} onChange={changeDirection}>
-                  <Radio.Button key="ltr" value="ltr">
-                    LTR
-                  </Radio.Button>
-                  <Radio.Button key="rtl" value="rtl">
-                    RTL
-                  </Radio.Button>
-                </Radio.Group>
-              </div>
-              <div style={{ marginBottom: 16 }}>
-                <span style={{ marginRight: 16 }}>Change locale of components: </span>
-                <Radio.Group defaultValue={locale} onChange={changeLocale}>
-                  <Radio.Button key="en" value={en_US}>
-                    EN
-                  </Radio.Button>
-                  <Radio.Button key="fa" value={fa_IR}>
-                    FA_IR
-                  </Radio.Button>
-                </Radio.Group>
-              </div>
-            </Space>
-
-            <ConfigProvider locale={locale} direction={direction}>
-              <JalaliLocaleListener />
-              <Space direction="vertical" size={12}>
-                Gregorian: <DatePicker />
-                Jalali: <DatePickerJalali direction="rtl" />
-                Jalali RangePicker: <DatePickerJalali.RangePicker />
-                <Calendar />
-              </Space>
-            </ConfigProvider>
-          </Space>
-        </Col>
-      </Row>
-    </>
+    <Flex vertical gap={16} style={{ maxWidth: 760, margin: "24px auto", padding: 16 }}>
+      <Typography.Title level={3}>Ant Design 6 Jalali</Typography.Title>
+      <Segmented value={lang} onChange={setLang} options={["fa", "en"]} />
+      <JalaliProvider locale={fa ? jalaliLocale : en_US} direction={fa ? "rtl" : "ltr"}>
+        <Card>
+          <Form layout="vertical">
+            <Form.Item label="DatePicker"><DatePicker id="date" value={value} onChange={(v) => v && setValue(v)} /></Form.Item>
+            <Form.Item label="DateTime"><DatePicker id="datetime" showTime /></Form.Item>
+            <Form.Item label="RangePicker"><RangePicker id={{ start: "from", end: "to" }} presets={jalaliPresets(lang)} /></Form.Item>
+            <Form.Item label="Week / Month / Quarter / Year">
+              <Flex gap={8} wrap>
+                <DatePicker id="week" picker="week" />
+                <DatePicker id="month" picker="month" />
+                <DatePicker id="quarter" picker="quarter" />
+                <DatePicker id="year" picker="year" />
+              </Flex>
+            </Form.Item>
+            <Form.Item label="TimePicker"><TimePicker id="time" /></Form.Item>
+          </Form>
+          <Calendar value={value} onChange={setValue} />
+        </Card>
+      </JalaliProvider>
+      <ConfigProvider locale={en_US}>
+        <Typography.Text>{value.calendar("gregory").format("YYYY-MM-DD")}</Typography.Text>
+      </ConfigProvider>
+    </Flex>
   );
 };
 
